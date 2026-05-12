@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bolsa Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stock_dashboard_bolsa.css">
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">B</div>
+  <div class="nav-item active" title="Dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title">Bolsa<span>/ Dashboard</span></div>
+    <div class="status-dot"></div>
+    <span class="status-label">Mercado aberto</span>
+    <button class="btn" id="refresh-btn" onclick="refreshPrices()" style="margin-left:8px">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      Atualizar
+    </button>
+  </header>
+
+  <div class="content">
+
+    <!-- Ticker tape -->
+    <div class="ticker-wrapper">
+      <div class="ticker-track" id="tickerTrack">
+        <!-- populated by JS -->
+      </div>
+    </div>
+
+    <!-- Metrics -->
+    <div class="section-label">Visão geral do mercado</div>
+    <div class="metrics-grid" id="metricsGrid">
+      <div class="metric-card">
+        <div class="metric-card-top">
+          <div class="metric-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/></svg>
+          </div>
+          <div class="metric-badge up" id="ibov-badge">+0.00%</div>
+        </div>
+        <div class="metric-value" id="ibov-val">—</div>
+        <div class="metric-label">IBOVESPA</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-card-top">
+          <div class="metric-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div class="metric-badge" id="usd-badge" style="background:rgba(127,119,221,0.15);color:var(--purple-200)">R$</div>
+        </div>
+        <div class="metric-value" id="usd-val">—</div>
+        <div class="metric-label">USD/BRL</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-card-top">
+          <div class="metric-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <div class="metric-badge up" id="ativos-badge">Monitorados</div>
+        </div>
+        <div class="metric-value" id="ativos-val">6</div>
+        <div class="metric-label">Ativos exibidos</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-card-top">
+          <div class="metric-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+          <div class="metric-badge up" id="update-badge">agora</div>
+        </div>
+        <div class="metric-value" id="update-val" style="font-size:16px">—</div>
+        <div class="metric-label">Última atualização</div>
+      </div>
+    </div>
+
+    <!-- Stock cards -->
+    <div class="stocks-header">
+      <div class="section-label" style="margin-bottom:0">Principais ações</div>
+      <div style="font-size:12px;color:var(--gray-400)">via brapi.dev · atualiza a cada 15min</div>
+    </div>
+    <div class="stocks-grid" id="stocksGrid">
+      <!-- cards injected by JS -->
+    </div>
+
+    <!-- Bottom row -->
+    <div class="layout-two-col">
+
+      <!-- Consulta + cadastro -->
+      <div>
+        <div class="section-label">Consultar ativo</div>
+        <div class="panel" style="margin-bottom:24px">
+          <div class="panel-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Buscar ticker
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ticker</label>
+            <div class="ticker-search-row">
+              <input class="form-input" id="search-ticker" placeholder="ex: PETR4, VALE3…" style="text-transform:uppercase">
+              <button class="lookup-btn" onclick="lookupTicker()">Consultar</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Período</label>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-period active" data-range="5d" onclick="setPeriod('5d')">5 dias</button>
+              <button class="btn btn-period" data-range="1mo" onclick="setPeriod('1mo')">30 dias</button>
+              <button class="btn btn-period" data-range="1y" onclick="setPeriod('1y')">1 ano</button>
+            </div>
+          </div>
+          <div class="loading-spinner" id="lookup-spinner"></div>
+          <div class="result-card hidden" id="result-card">
+            <div class="result-row">
+              <span class="result-label">Empresa</span>
+              <span class="result-val" id="res-name">—</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Preço atual</span>
+              <span class="result-val" id="res-price">—</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Variação 1 ano</span>
+              <span class="result-val" id="res-change">—</span>
+            </div>
+            <div class="result-row" style="margin-bottom:0">
+              <span class="result-label">Status</span>
+              <span class="result-val" id="res-status">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-label">Receber alertas</div>
+        <div class="panel">
+          <div class="panel-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            Cadastrar email
+          </div>
+          <div class="form-group">
+            <label class="form-label">E-mail</label>
+            <input class="form-input" id="cad-email" type="email" placeholder="seu@email.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ticker</label>
+            <input class="form-input" id="cad-ticker" placeholder="ex: MGLU3" style="text-transform:uppercase">
+          </div>
+          <button class="form-submit" onclick="cadastrar()">Ativar alerta de preço</button>
+        </div>
+      </div>
+
+      <!-- Users panel -->
+      <div>
+        <div class="section-label">Usuários cadastrados</div>
+        <div class="panel" style="height:calc(100% - 32px)">
+          <div class="panel-title" style="justify-content:space-between">
+            <span style="display:flex;align-items:center;gap:8px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              Monitoramentos ativos
+            </span>
+            <button class="btn" style="height:30px;font-size:12px;padding:0 12px" onclick="loadUsers()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            </button>
+          </div>
+          <div class="user-scroll" id="user-list">
+            <div class="empty-state">Carregando usuários…</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <div class="toast-dot"></div>
+  <span id="toast-msg">Cadastro realizado!</span>
+</div>
+
+<script src="stock_dashboard_bolsa.js"></script>
+</body>
+</html>
